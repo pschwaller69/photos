@@ -9,3 +9,7 @@ __pycache__/
 # Images envoyées par le script (sur le serveur seulement)
 site/media/*
 !site/media/.htaccess
+indexeur/photoindex.exe
+indexeur/.build/
+indexeur/.build-venv/
+indexeur/planifie.log

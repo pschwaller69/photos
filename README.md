@@ -58,6 +58,17 @@ PHP 8.1 ou plus récent est nécessaire (cPanel ▸ *Sélecteur de version PHP*,
    ```
    Chaque ligne doit afficher `OK`.
 
+### Variante : compiler l'indexeur en `photoindex.exe` (facultatif)
+
+Pas obligatoire : `python photoindex.py` fonctionne très bien. L'exe évite simplement de dépendre de l'installation Python ensuite (pratique si vous mettez Python à jour ou le désinstallez).
+
+1. Double-cliquez sur **`compiler.cmd`** dans le dossier `indexeur` (Python est nécessaire pour cette étape seulement). Il crée un environnement isolé `.build-venv`, installe PyInstaller et produit `photoindex.exe` dans le dossier `indexeur`. Comptez 2 à 3 minutes.
+2. Gardez **à côté de l'exe** : `config.ini`, `exiftool.exe` (et `exiftool_files`). `etat.sqlite` et `journal.log` y seront aussi créés.
+3. Les fichiers `lancer.bat`, `lancer-veille.bat` et `lancer-planifie.bat` utilisent automatiquement `photoindex.exe` s'il est présent, sinon `python photoindex.py`.
+4. Les options sont les mêmes : `photoindex.exe --test`, `photoindex.exe --limite 20`, etc.
+
+Les dossiers `.build` et `.build-venv` peuvent être supprimés après la compilation. Après une mise à jour de `photoindex.py`, relancez `compiler.cmd`. Il arrive que Windows Defender se méfie d'un exe PyInstaller fait maison : dans ce cas, revenez simplement à `python photoindex.py`.
+
 ## 3. Première indexation
 
 Faites d'abord un essai sur quelques photos :

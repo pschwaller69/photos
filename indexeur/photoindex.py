@@ -47,7 +47,11 @@ except Exception:
 
 Image.MAX_IMAGE_PIXELS = 400_000_000  # panoramas
 
-HERE = Path(__file__).resolve().parent
+# Dossier de travail : celui du script, ou celui de photoindex.exe une fois compilé (PyInstaller).
+if getattr(sys, "frozen", False):
+    HERE = Path(sys.executable).resolve().parent
+else:
+    HERE = Path(__file__).resolve().parent
 STATE_DB = HERE / "etat.sqlite"
 LOG_FILE = HERE / "journal.log"
 RAW_EXT = {".dng", ".cr2", ".cr3", ".nef", ".arw", ".raf", ".orf", ".rw2", ".pef", ".srw", ".nrw"}
