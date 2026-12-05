@@ -1,6 +1,6 @@
 @echo off
 REM Double-cliquez pour lancer l indexation des photos.
 cd /d "%~dp0"
-python photoindex.py %*
+if exist photoindex.exe (photoindex.exe %*) else (python photoindex.py %*)
 echo.
 pause
