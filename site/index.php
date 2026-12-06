@@ -1,9 +1,15 @@
 <?php
 require __DIR__ . '/lib.php';
 require_login();
+ensure_people();
 
 $cameras = db()->query("SELECT camera, COUNT(*) n FROM photos WHERE camera IS NOT NULL GROUP BY camera ORDER BY n DESC LIMIT 60")->fetchAll();
 $lenses = db()->query("SELECT lens, COUNT(*) n FROM photos WHERE lens IS NOT NULL GROUP BY lens ORDER BY n DESC LIMIT 80")->fetchAll();
+$people = [];
+foreach (db()->query('SELECT people FROM photos WHERE people IS NOT NULL') as $r) {
+    foreach (json_list($r['people']) as $n) $people[$n] = ($people[$n] ?? 0) + 1;
+}
+uksort($people, fn($a, $b) => strcoll(mb_strtolower($a), mb_strtolower($b)));
 $years = db()->query("SELECT DISTINCT year FROM photos WHERE year IS NOT NULL ORDER BY year")->fetchAll(PDO::FETCH_COLUMN);
 $moisLabels = ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 ?><!doctype html>
@@ -34,6 +40,11 @@ $moisLabels = ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juill
       <label>Mois
         <select name="month"><option value="">Tous</option><?php for ($i = 1; $i <= 12; $i++): ?><option value="<?= $i ?>"><?= $moisLabels[$i] ?></option><?php endfor; ?></select>
       </label>
+      <?php if ($people): ?>
+      <label>Personne
+        <select name="person"><option value="">Toutes</option><?php foreach ($people as $n => $c): ?><option value="<?= h($n) ?>"><?= h($n) ?> (<?= (int)$c ?>)</option><?php endforeach; ?></select>
+      </label>
+      <?php endif; ?>
       <label>Appareil
         <select name="camera"><option value="">Tous</option><?php foreach ($cameras as $c): ?><option value="<?= h($c['camera']) ?>"><?= h($c['camera']) ?> (<?= (int)$c['n'] ?>)</option><?php endforeach; ?></select>
       </label>
