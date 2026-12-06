@@ -63,6 +63,7 @@ EXIF_TAGS = [
     "Title", "ObjectName", "Description", "ImageDescription", "Caption-Abstract", "City", "State",
     "Province-State", "Country", "Country-PrimaryLocationName", "Location", "Sub-location",
     "GPSLatitude", "GPSLongitude", "GPSLatitudeRef", "GPSLongitudeRef",
+    "RegionName", "RegionType", "PersonInImage",
 ]
 
 # --------------------------------------------------------------------------------------------
@@ -383,6 +384,11 @@ class LightroomCatalog:
 
         # mots-clés (avec leurs parents)
         kw = {r[0]: (r[1], r[2]) for r in db.execute("SELECT id_local, name, parent FROM AgLibraryKeyword")}
+        # mots-clés « personne » (reconnaissance des visages de Lightroom) : traités comme les mots-clés @
+        if "keywordType" in self._cols(db, "AgLibraryKeyword"):
+            for k, in db.execute("SELECT id_local FROM AgLibraryKeyword WHERE keywordType = 'person'"):
+                if k in kw and kw[k][0] and "@" not in kw[k][0]:
+                    kw[k] = ("@" + kw[k][0], kw[k][1])
 
         def chain(k):
             out, seen = [], set()
@@ -477,6 +483,32 @@ def fmt_exposure(v) -> str | None:
     return f"1/{round(1 / x)}"
 
 
+def person_name(k: str) -> str | None:
+    """« @Marie Dupont » (ou « Marie Dupont@ ») → « Marie Dupont ». None si ce n'est pas une personne."""
+    if "@" not in k:
+        return None
+    n = " ".join(k.replace("@", " ").split())
+    return n or None
+
+
+def split_people(keywords: list[str], extra: list[str] = ()) -> tuple[list[str], list[str]]:
+    """Sépare les mots-clés contenant @ (identification de personnes) des autres mots-clés."""
+    kws, people, seen = [], [], set()
+    for k in keywords:
+        n = person_name(k)
+        if n is None:
+            kws.append(k)
+        elif n.lower() not in seen:
+            seen.add(n.lower())
+            people.append(n)
+    for n in extra:
+        n = " ".join(str(n).replace("@", " ").split())
+        if n and n.lower() not in seen:
+            seen.add(n.lower())
+            people.append(n)
+    return kws, people
+
+
 def build_meta(fi: FileInfo, ex: dict, side: dict, lr: dict | None, root_of: str) -> dict:
     # Le .xmp annexe (Lightroom) a priorité sur le fichier pour les champs qu'il contient
     d = dict(ex)
@@ -552,7 +584,13 @@ def build_meta(fi: FileInfo, ex: dict, side: dict, lr: dict | None, root_of: str
         if k.lower() not in seen:
             seen.add(k.lower())
             kws.append(k)
-    meta["keywords"] = kws
+    # personnes : mots-clés avec @, mots-clés « personne » du catalogue, visages nommés dans Lightroom
+    faces = []
+    names, types = as_list(d.get("RegionName")), as_list(d.get("RegionType"))
+    for i, n in enumerate(names):
+        if i >= len(types) or str(types[i]).lower() == "face":
+            faces.append(n)
+    meta["keywords"], meta["people"] = split_people(kws, faces + as_list(d.get("PersonInImage")))
     for k in ("title", "caption", "city", "region", "country", "location", "label"):
         if meta[k] is not None:
             meta[k] = str(meta[k]).strip() or None
@@ -990,8 +1028,12 @@ def pub_prompt(job: dict) -> str:
         infos.append(f"Titre donné par le photographe : {p['title']}")
     if p.get("caption"):
         infos.append(f"Légende du photographe : {p['caption']}")
-    if p.get("keywords"):
-        infos.append("Mots-clés Lightroom : " + ", ".join(p["keywords"][:25]))
+    kws, people = split_people(p.get("keywords") or [], p.get("people") or [])
+    if kws:
+        infos.append("Mots-clés Lightroom : " + ", ".join(kws[:25]))
+    if people:
+        infos.append("Personnes sur la photo : " + ", ".join(people)
+                     + " (ne cite leur nom que si la consigne du photographe le demande)")
     if p.get("ai_description"):
         infos.append(f"Description automatique : {p['ai_description']}")
     if job.get("tone") == "technique":

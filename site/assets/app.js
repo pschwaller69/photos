@@ -4,7 +4,7 @@
   const form = $('#f');
   const grid = $('#grid');
   const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-  const FILTERS = ['y1', 'y2', 'month', 'camera', 'lens', 'rating', 'orient', 'folder', 'sort', 'gps', 'ia', 'day'];
+  const FILTERS = ['y1', 'y2', 'month', 'person', 'camera', 'lens', 'rating', 'orient', 'folder', 'sort', 'gps', 'ia', 'day'];
 
   let items = [];
   let page = 0;
@@ -42,13 +42,14 @@
     const n = FILTERS.filter((k) => p.has(k) && k !== 'sort').length;
     $('#nf').textContent = n ? `(${n})` : '';
     const parts = [];
-    if (p.get('day')) parts.push(`le ${fmtDate(p.get('day'), false)}`);
-    $('#active').innerHTML = parts.length
-      ? ` · ${esc(parts.join(', '))} <button class="link" id="clearDay">retirer</button>`
-      : '';
-    const cd = $('#clearDay');
-    if (cd) cd.onclick = () => { form.day.value = ''; run(true); };
+    if (p.get('person')) parts.push(`avec ${esc(p.get('person'))} <button class="link" data-clear="person">retirer</button>`);
+    if (p.get('day')) parts.push(`le ${esc(fmtDate(p.get('day'), false))} <button class="link" data-clear="day">retirer</button>`);
+    $('#active').innerHTML = parts.length ? ` · ${parts.join(' · ')}` : '';
   }
+  $('#active').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-clear]');
+    if (b) { form.elements[b.dataset.clear].value = ''; run(true); }
+  });
 
   // ---------- chargement ----------
   function run(push) {
@@ -254,6 +255,13 @@
       run(true);
       return;
     }
+    const who = e.target.closest('[data-person]');
+    if (who) {
+      closeLb();
+      writeForm(new URLSearchParams({ person: who.dataset.person }));
+      run(true);
+      return;
+    }
     const day = e.target.closest('[data-day]');
     if (day) {
       closeLb();
@@ -301,6 +309,7 @@
       ${p.caption ? `<p>${esc(p.caption)}</p>` : ''}
       ${p.ai_description ? `<p class="ai"><span class="badge">IA</span> ${esc(p.ai_description)}</p>` : ''}
       ${p.ai_text ? `<p class="muted">Texte visible : « ${esc(p.ai_text)} »</p>` : ''}
+      ${(p.people || []).length ? `<h3>Personnes</h3><div class="chips">${p.people.map((n) => `<button class="chip person" data-person="${esc(n)}" title="Toutes les photos avec ${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
       ${p.keywords.length ? `<h3>Mots-clés Lightroom</h3><div class="chips">${chips(p.keywords, 'lr')}</div>` : ''}
       ${p.ai_tags.length ? `<h3>Mots-clés IA</h3><div class="chips">${chips(p.ai_tags, '')}</div>` : ''}
       <dl>${rows.join('')}</dl>

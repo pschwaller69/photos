@@ -2,7 +2,7 @@
 // Fonctions communes du site « Mes photos ».
 declare(strict_types=1);
 
-const APP_VERSION = '1.0';
+const APP_VERSION = '1.1';
 
 if (!defined('PHOTOS_NO_SESSION')) {
     session_set_cookie_params([
@@ -71,6 +71,7 @@ function schema_sql(): array
             rating TINYINT NULL,
             label VARCHAR(32) NULL,
             keywords TEXT NULL,
+            people TEXT NULL,
             title VARCHAR(255) NULL,
             caption TEXT NULL,
             city VARCHAR(128) NULL,
@@ -194,6 +195,64 @@ function saison(int $m): string
     };
 }
 
+/** « @Marie Dupont » → « Marie Dupont » ; null si le mot-clé n'identifie pas une personne (pas de @). */
+function person_name(string $k): ?string
+{
+    if (!str_contains($k, '@')) return null;
+    $n = trim(preg_replace('/\s+/u', ' ', str_replace('@', ' ', $k)));
+    return $n === '' ? null : $n;
+}
+
+/** Sépare les mots-clés avec @ (personnes) des autres. Renvoie [mots-clés, personnes]. */
+function split_people(array $keywords, array $people = []): array
+{
+    $kws = [];
+    $names = [];
+    $out = [];
+    $seen = [];
+    foreach ($keywords as $k) {
+        $n = person_name((string)$k);
+        if ($n === null) $kws[] = $k;
+        else $names[] = $n;
+    }
+    foreach (array_merge($names, $people) as $n) {
+        $n = trim(preg_replace('/\s+/u', ' ', str_replace('@', ' ', (string)$n)));
+        $key = mb_strtolower($n, 'UTF-8');
+        if ($n === '' || isset($seen[$key])) continue;
+        $seen[$key] = true;
+        $out[] = $n;
+    }
+    return [$kws, $out];
+}
+
+/** Encode une liste comme elle est stockée en base (même format que pour la recherche par personne). */
+function json_store(array $v): ?string
+{
+    return $v ? json_encode(array_values($v), JSON_UNESCAPED_UNICODE) : null;
+}
+
+/**
+ * Ajoute la colonne « people » aux sites installés avant son apparition, et y range
+ * les mots-clés @ déjà envoyés.
+ */
+function ensure_people(): void
+{
+    static $done = false;
+    if ($done || setting('schema_people') === '1') { $done = true; return; }
+    $cols = db()->query("SHOW COLUMNS FROM photos LIKE 'people'")->fetchAll();
+    if (!$cols) db()->exec('ALTER TABLE photos ADD COLUMN people TEXT NULL AFTER keywords');
+    $rows = db()->query("SELECT * FROM photos WHERE keywords LIKE '%@%'")->fetchAll();
+    $up = db()->prepare('UPDATE photos SET keywords = ?, people = ?, search_text = ? WHERE id = ?');
+    foreach ($rows as $r) {
+        [$kws, $people] = split_people(json_list($r['keywords']), json_list($r['people'] ?? null));
+        $r['keywords'] = json_store($kws);
+        $r['people'] = json_store($people);
+        $up->execute([$r['keywords'], $r['people'], build_search_text($r), $r['id']]);
+    }
+    set_setting('schema_people', '1');
+    $done = true;
+}
+
 function json_list(?string $json): array
 {
     if (!$json) return [];
@@ -206,7 +265,7 @@ function build_search_text(array $p): string
 {
     $parts = [
         $p['filename'] ?? '', $p['folder'] ?? '', $p['title'] ?? '', $p['caption'] ?? '',
-        implode(' ', json_list($p['keywords'] ?? null)),
+        implode(' ', json_list($p['keywords'] ?? null)), implode(' ', json_list($p['people'] ?? null)),
         $p['ai_description'] ?? '', implode(' ', json_list($p['ai_tags'] ?? null)), $p['ai_text'] ?? '',
         $p['camera'] ?? '', $p['lens'] ?? '', $p['city'] ?? '', $p['region'] ?? '', $p['country'] ?? '',
         $p['location'] ?? '', $p['label'] ?? '', $p['orientation'] ?? '',
