@@ -122,6 +122,8 @@ select, input[type=text], input[type=password] {
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 13px; cursor: pointer; }
 .chip.lr { border-color: #5a4a2a; }
+.chip.person { border-color: #2a4a5a; }
+.chip.person::before { content: "@"; opacity: .55; margin-right: 1px; }
 .chip:hover { border-color: var(--accent); color: var(--accent); }
 .path { font-family: ui-monospace, Consolas, monospace; font-size: 12px; word-break: break-all; color: var(--muted); }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }

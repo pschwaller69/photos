@@ -94,6 +94,17 @@ Le script récupère les infos de Lightroom de deux façons, et combine les deux
 - **Dans les fichiers** : mots-clés, notes, étiquettes, titres, légendes et lieux écrits dans les JPEG. Lightroom ne les écrit dans le fichier que si l'option *Catalogue ▸ Paramètres ▸ Métadonnées ▸ Enregistrer automatiquement les modifications dans XMP* est cochée (ou après *Métadonnées ▸ Enregistrer les métadonnées dans le fichier*, Ctrl+S).
 - **Dans le catalogue** (`catalogue = ...` dans `config.ini`) : le script en lit une copie, donc Lightroom peut rester ouvert et rien n'est modifié. C'est la solution la plus complète si vous n'écrivez pas les métadonnées dans les fichiers. Si Lightroom voit le NAS sous un autre chemin (par exemple `Z:\Photos` au lieu de `\\NAS\photo`), le script s'en sort tout seul la plupart du temps ; sinon, ajoutez une ligne dans `correspondances`.
 
+### Personnes (mots-clés avec @)
+
+Un mot-clé qui contient un `@` identifie une personne : `@Marie Dupont` (ou `Marie Dupont@`). Ces mots-clés ne sont pas mélangés aux autres : le site les affiche à part, dans **Personnes**, et le filtre *Personne* liste tout le monde avec le nombre de photos. Taper le prénom dans la recherche fonctionne aussi.
+
+Sont aussi reconnus comme personnes : les mots-clés de type *personne* créés par la vue **Personnes** (reconnaissance des visages) de Lightroom Classic quand le catalogue est indiqué, et les visages nommés écrits dans le fichier.
+
+Conseils pour Lightroom :
+- Rangez les personnes sous un mot-clé parent, par exemple `Personnes > @Marie Dupont` : la liste reste propre, et le parent `Personnes` ne compte pas comme une personne.
+- Gardez toujours la même orthographe (Prénom Nom) : `@Marie Dupont` et `@Marie D.` donneraient deux personnes.
+- Les photos déjà envoyées sont reclassées toutes seules à la prochaine ouverture du site. Pour récupérer aussi les visages nommés des photos déjà indexées, lancez une fois `python photoindex.py --forcer`.
+
 La lecture du catalogue est prévue pour Lightroom Classic. Si votre version a une structure différente, le script l'indique dans le journal et continue avec les métadonnées des fichiers.
 
 ## 5. Rechercher
@@ -101,8 +112,8 @@ La lecture du catalogue est prévue pour Lightroom Classic. Si votre version a u
 - Tapez des mots, en français : `plage`, `chien neige`, `mariage 2015`, `bretagne été`. Tous les mots doivent correspondre. Les accents et le pluriel n'ont pas d'importance.
 - `"coucher de soleil"` entre guillemets cherche l'expression exacte ; `-chien` exclut un mot.
 - On peut chercher par mois ou saison (`août`, `hiver`), par appareil (`6D`), par nom de dossier, par lieu, par mot-clé Lightroom.
-- La frise des années permet de filtrer d'un clic ; *Filtres* propose année, mois, appareil, objectif, note, format, dossier, GPS.
-- Dans la visionneuse : flèches du clavier ou glissement sur mobile, clic sur un mot-clé pour chercher les photos semblables, *voir la journée* pour afficher toute la série prise ce jour-là, et le chemin de l'original sur le NAS à copier.
+- La frise des années permet de filtrer d'un clic ; *Filtres* propose année, mois, personne, appareil, objectif, note, format, dossier, GPS.
+- Dans la visionneuse : flèches du clavier ou glissement sur mobile, clic sur un mot-clé pour chercher les photos semblables, clic sur une personne pour voir toutes ses photos, *voir la journée* pour afficher toute la série prise ce jour-là, et le chemin de l'original sur le NAS à copier.
 
 ## 6. Publier depuis le téléphone
 

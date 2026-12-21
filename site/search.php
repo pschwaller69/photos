@@ -3,6 +3,7 @@
 require __DIR__ . '/lib.php';
 require_login(true);
 session_write_close();
+ensure_people();
 
 const STOP = ['le', 'la', 'les', 'de', 'des', 'du', 'un', 'une', 'et', 'en', 'au', 'aux', 'a', 'l', 'd', 'sur', 'dans',
     'avec', 'pour', 'par', 'the', 'and', 'with', 'for', 'from', 'that', 'this', 'what', 'when', 'where', 'who', 'will',
@@ -68,6 +69,7 @@ if (($v = (int)($_GET['rating'] ?? 0)) > 0) { $where[] = 'rating >= ?'; $args[] 
 if (in_array($v = (string)($_GET['orient'] ?? ''), ['paysage', 'portrait', 'carre', 'panorama'], true)) { $where[] = 'orientation = ?'; $args[] = $v; }
 if (!empty($_GET['gps'])) { $where[] = 'lat IS NOT NULL'; }
 if (($_GET['ia'] ?? '') === '0') { $where[] = "(ai_description IS NULL OR ai_description = '')"; }
+if (($v = trim((string)($_GET['person'] ?? ''))) !== '') { $where[] = 'people LIKE ?'; $args[] = '%' . addcslashes(substr((string)json_store([$v]), 1, -1), '%_\\') . '%'; }
 if (($v = trim((string)($_GET['folder'] ?? ''))) !== '') { $where[] = 'folder LIKE ?'; $args[] = '%' . addcslashes($v, '%_\\') . '%'; }
 
 $baseWhere = $where;

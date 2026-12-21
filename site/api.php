@@ -16,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $action = $_GET['action'] ?? '';
+ensure_people();
 
 switch ($action) {
     case 'ping':
@@ -68,7 +69,7 @@ switch ($action) {
         $st->execute([$job['id']]);
         if ($st->rowCount() === 0) json_out(['job' => null]);
         $ph = db()->prepare('SELECT uid, path, filename, folder, taken_at, camera, lens, focal, aperture, exposure, iso, title, caption,
-            keywords, city, region, country, location, ai_description, ai_tags FROM photos WHERE uid = ?');
+            keywords, people, city, region, country, location, ai_description, ai_tags FROM photos WHERE uid = ?');
         $ph->execute([$job['uid']]);
         $photo = $ph->fetch();
         if (!$photo) {
@@ -76,6 +77,7 @@ switch ($action) {
             json_out(['job' => null]);
         }
         $photo['keywords'] = json_list($photo['keywords']);
+        $photo['people'] = json_list($photo['people']);
         $photo['ai_tags'] = json_list($photo['ai_tags']);
         json_out(['job' => [
             'id' => (int)$job['id'], 'network' => $job['network'], 'tone' => $job['tone'],
@@ -172,7 +174,8 @@ function upsert(): never
         'orientation' => $orientation,
         'rating' => is_numeric($m['rating'] ?? null) ? max(-1, min(5, (int)$m['rating'])) : null,
         'label' => str_or_null($m['label'] ?? null, 32),
-        'keywords' => $list($m['keywords'] ?? null),
+        'keywords' => null,
+        'people' => null,
         'title' => str_or_null($m['title'] ?? null, 255),
         'caption' => str_or_null($m['caption'] ?? null, 5000),
         'city' => str_or_null($m['city'] ?? null, 128),
@@ -190,6 +193,10 @@ function upsert(): never
         'has_medium' => $medium ? 1 : (int)($old['has_medium'] ?? 0),
         'file_size' => is_numeric($m['file_size'] ?? null) ? (int)$m['file_size'] : null,
     ];
+    // mots-clés avec @ = personnes identifiées (aussi pour un indexeur ancien qui ne les sépare pas)
+    [$kws, $people] = split_people(json_list($list($m['keywords'] ?? null)), json_list($list($m['people'] ?? null)));
+    $row['keywords'] = json_store($kws);
+    $row['people'] = json_store($people);
     $row['search_text'] = build_search_text($row);
 
     $cols = array_keys($row);
