@@ -9,10 +9,9 @@ $years = db()->query("SELECT DISTINCT year FROM photos WHERE year IS NOT NULL OR
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#111214">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Publier · <?= h(site_title()) ?></title>
 <link rel="stylesheet" href="assets/app.css?v=<?= APP_VERSION ?>">
+<?= pwa_head() ?>
 </head>
 <body class="pub">
 <header class="top">
@@ -84,5 +83,6 @@ $years = db()->query("SELECT DISTINCT year FROM photos WHERE year IS NOT NULL OR
 
 <div id="toast" class="toast" hidden></div>
 <script src="assets/publier.js?v=<?= APP_VERSION ?>"></script>
+<script src="assets/pwa.js?v=<?= APP_VERSION ?>"></script>
 </body>
 </html>

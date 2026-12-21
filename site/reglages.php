@@ -42,6 +42,7 @@ $mo = fn($b) => number_format($b / 1048576, 0, ',', ' ') . ' Mo';
 <meta name="robots" content="noindex,nofollow">
 <title>Réglages · <?= h(site_title()) ?></title>
 <link rel="stylesheet" href="assets/app.css">
+<?= pwa_head() ?>
 </head>
 <body class="page-form">
 <main class="card wide">
@@ -57,6 +58,15 @@ $mo = fn($b) => number_format($b / 1048576, 0, ',', ' ') . ' Mo';
     <li>Dernière synchronisation : <?= h($stats['maj'] ? date('d/m/Y H:i', strtotime($stats['maj'])) : 'jamais') ?></li>
     <li>Espace utilisé par les aperçus sur le serveur : <?= $mo($disk) ?> (originaux sur le NAS : <?= $mo((float)$stats['taille']) ?>)</li>
   </ul>
+
+  <h2>Application sur le téléphone</h2>
+  <div id="installBox">
+    <p data-pwa="button" hidden>Installez le site comme une application : une icône sur l'écran d'accueil, en plein écran, sans barre d'adresse.</p>
+    <p data-pwa="button" hidden><button class="btn" type="button" id="installBtn">Installer l'application</button></p>
+    <p data-pwa="ios" hidden>Sur iPhone ou iPad, dans Safari : touchez le bouton <strong>Partager</strong> (carré avec une flèche), puis <strong>Sur l'écran d'accueil</strong>. Il faudra vous reconnecter une fois dans l'application.</p>
+    <p data-pwa="other">Sur Android, ouvrez ce site dans Chrome, puis menu <strong>⋮</strong> → <strong>Installer l'application</strong> (ou « Ajouter à l'écran d'accueil »). Sur ordinateur, Chrome et Edge proposent une icône d'installation dans la barre d'adresse.</p>
+    <p data-pwa="done" hidden class="ok">L'application est installée sur cet appareil.</p>
+  </div>
 
   <h2>Clé de synchronisation</h2>
   <p>À copier dans <code>config.ini</code> (ligne <code>cle_api</code>) sur votre PC.</p>
@@ -78,5 +88,6 @@ $mo = fn($b) => number_format($b / 1048576, 0, ',', ' ') . ' Mo';
   </form>
   <p><a href="logout.php">Se déconnecter</a></p>
 </main>
+<script src="assets/pwa.js?v=<?= APP_VERSION ?>"></script>
 </body>
 </html>

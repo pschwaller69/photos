@@ -25,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta name="robots" content="noindex,nofollow">
 <title>Connexion · <?= h(site_title()) ?></title>
 <link rel="stylesheet" href="assets/app.css">
+<?= pwa_head() ?>
 </head>
 <body class="page-form">
 <main class="card">
@@ -35,5 +36,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <button class="btn" type="submit">Entrer</button>
   </form>
 </main>
+<script src="assets/pwa.js?v=<?= APP_VERSION ?>"></script>
 </body>
 </html>

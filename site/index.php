@@ -20,6 +20,7 @@ $moisLabels = ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juill
 <meta name="robots" content="noindex,nofollow">
 <title><?= h(site_title()) ?></title>
 <link rel="stylesheet" href="assets/app.css?v=<?= APP_VERSION ?>">
+<?= pwa_head() ?>
 </head>
 <body>
 <header class="top">
@@ -88,5 +89,6 @@ $moisLabels = ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juill
 </div>
 
 <script src="assets/app.js?v=<?= APP_VERSION ?>"></script>
+<script src="assets/pwa.js?v=<?= APP_VERSION ?>"></script>
 </body>
 </html>

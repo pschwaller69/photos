@@ -9,3 +9,11 @@ AddDefaultCharset UTF-8
 <IfModule mod_setenvif.c>
     SetEnvIf X-Api-Token "(.*)" HTTP_X_API_TOKEN=$1
 </IfModule>
+
+# Application installable : le service worker doit toujours être relu
+<IfModule mod_headers.c>
+    <Files "sw.js">
+        Header set Cache-Control "no-cache"
+    </Files>
+</IfModule>
+AddType application/manifest+json .webmanifest

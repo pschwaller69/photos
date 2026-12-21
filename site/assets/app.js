@@ -180,7 +180,18 @@
     f.hidden = !f.hidden;
     e.currentTarget.setAttribute('aria-expanded', String(!f.hidden));
   };
-  addEventListener('popstate', () => { writeForm(new URLSearchParams(location.search)); run(false); });
+  addEventListener('popstate', () => {
+    if (!lb.hidden) { // bouton Retour du téléphone : ferme la visionneuse au lieu de quitter
+      hideLb();
+      const next = afterClose;
+      afterClose = null;
+      if (next) next();
+      return;
+    }
+    if (history.state && history.state.lb) return;
+    writeForm(new URLSearchParams(location.search));
+    run(false);
+  });
 
   new IntersectionObserver((en) => { if (en[0].isIntersecting) loadMore(); }, { rootMargin: '800px' })
     .observe($('#sentinel'));
@@ -198,6 +209,7 @@
     if (i < 0 || i >= items.length) return;
     current = i;
     const it = items[i];
+    if (lb.hidden) history.pushState({ lb: true }, '', location.href);
     lb.hidden = false;
     document.body.classList.add('noscroll');
     const img = $('#lbImg');
@@ -217,13 +229,26 @@
     }
   }
 
-  function closeLb() {
+  let afterClose = null;
+  function hideLb() {
     lb.hidden = true;
     current = -1;
     document.body.classList.remove('noscroll');
   }
+  /** Ferme la visionneuse (en retirant son entrée d'historique), puis lance then() s'il est donné. */
+  function closeLb(then) {
+    if (lb.hidden) return;
+    const next = typeof then === 'function' ? then : null;
+    if (history.state && history.state.lb) {
+      afterClose = next;
+      history.back();
+    } else {
+      hideLb();
+      if (next) next();
+    }
+  }
 
-  $('#lbClose').onclick = closeLb;
+  $('#lbClose').onclick = () => closeLb();
   $('#lbPrev').onclick = () => openAt(current - 1);
   $('#lbNext').onclick = () => openAt(current + 1);
   lb.addEventListener('click', (e) => { if (e.target === lb || e.target.classList.contains('lb-img')) closeLb(); });
@@ -249,24 +274,27 @@
   $('#lbInfo').addEventListener('click', (e) => {
     const tag = e.target.closest('[data-q]');
     if (tag) {
-      closeLb();
-      writeForm(new URLSearchParams());
-      form.q.value = tag.dataset.q;
-      run(true);
+      closeLb(() => {
+        writeForm(new URLSearchParams());
+        form.q.value = tag.dataset.q;
+        run(true);
+      });
       return;
     }
     const who = e.target.closest('[data-person]');
     if (who) {
-      closeLb();
-      writeForm(new URLSearchParams({ person: who.dataset.person }));
-      run(true);
+      closeLb(() => {
+        writeForm(new URLSearchParams({ person: who.dataset.person }));
+        run(true);
+      });
       return;
     }
     const day = e.target.closest('[data-day]');
     if (day) {
-      closeLb();
-      writeForm(new URLSearchParams({ day: day.dataset.day, sort: 'ancien' }));
-      run(true);
+      closeLb(() => {
+        writeForm(new URLSearchParams({ day: day.dataset.day, sort: 'ancien' }));
+        run(true);
+      });
       return;
     }
     const cp = e.target.closest('[data-copy]');

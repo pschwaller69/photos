@@ -128,6 +128,15 @@ Pour que le PC réponde, il faut que **`lancer-veille.bat` tourne**. Le plus sim
 
 Astuce : sur le téléphone, *Ajouter à l'écran d'accueil* depuis le navigateur donne une icône comme une application.
 
+## 7. Installer l'application sur le téléphone
+
+Le site s'installe comme une application (icône sur l'écran d'accueil, plein écran, sans barre d'adresse) :
+
+- **Android** : ouvrez le site dans Chrome, menu ⋮ → *Installer l'application*. Le bouton apparaît aussi dans *Réglages*.
+- **iPhone / iPad** : dans Safari, bouton *Partager* → *Sur l'écran d'accueil*. L'application a sa propre session : il faut s'y reconnecter une fois.
+
+Un appui long sur l'icône (Android) propose directement *Rechercher* ou *Publier*. Le bouton Retour du téléphone ferme la photo ouverte au lieu de quitter. Sans réseau, une page « Pas de connexion » s'affiche : les photos restent sur le serveur, rien n'est stocké sur le téléphone.
+
 ## Place utilisée sur o2switch
 
 Par photo : environ 50 Ko de miniature et 300 à 400 Ko d'aperçu (1 600 px). Pour 30 000 photos, comptez une dizaine de Go. Pour réduire, baissez `apercu_taille` (ex. 1200) dans `config.ini`, puis relancez `python photoindex.py --forcer` pour renvoyer les aperçus. La page *Réglages* du site indique l'espace utilisé.

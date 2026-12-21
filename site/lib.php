@@ -2,7 +2,7 @@
 // Fonctions communes du site « Mes photos ».
 declare(strict_types=1);
 
-const APP_VERSION = '1.1';
+const APP_VERSION = '1.2';
 
 if (!defined('PHOTOS_NO_SESSION')) {
     session_set_cookie_params([
@@ -317,4 +317,20 @@ function json_out($data, int $code = 200): never
 function site_title(): string
 {
     return cfg()['site_title'] ?? 'Mes photos';
+}
+
+/** Balises de l'application installable (manifeste, icônes, couleurs), à placer dans <head>. */
+function pwa_head(): string
+{
+    $t = h(site_title());
+    return <<<HTML
+<link rel="manifest" href="manifest.php">
+<meta name="theme-color" content="#111214">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="$t">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+HTML;
 }
